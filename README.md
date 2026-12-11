@@ -35,7 +35,7 @@ Vite `base` 設為 `./`，兩個入口與所有靜態資產都使用相對於當
 
 ## 正式活動前設定
 
-編輯 `public/config/events.json`。示範檔中的公開網址、學程名稱及表單皆為占位資料，不能直接當正式活動設定。
+編輯 `public/config/events.json`。TW001 使用示範班級與作品、靜宜大學 Logo、正式學程名稱及本專案的 Pages 網址。
 
 每個活動至少要確認：
 
@@ -67,7 +67,7 @@ public/works/TW001/TW001-A018.json
 
 ## 部署到 GitHub Pages
 
-本專案不自動建立或變更 repository 設定。建議用 GitHub Actions 官方 Pages 流程，或在本機執行 `npm ci && npm run build` 後，將 `dist/` 發布到既有 Pages 分支。
+GitHub Pages 的發布來源設為 GitHub Actions。推送到 `main` 時，`.github/workflows/pages.yml` 會安裝依賴、執行測試及建置，再發布 `dist/`。
 
 正式發布前：
 

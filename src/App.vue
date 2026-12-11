@@ -150,7 +150,7 @@ function go(step) { if (step === 1 || identity.value) activeStep.value = step }
   <div v-else-if="fatalError" class="page-state page-state--error"><h1>目前無法開始</h1><p>{{ fatalError }}</p><button class="button button--primary" @click="location.reload()">重新整理</button></div>
   <div v-else class="app-shell">
     <header class="site-header">
-      <a class="brand" href="./"><span class="brand__mark">P</span><span>PETAL <small>CREATOR LAB</small></span></a>
+      <a class="brand" href="./"><img v-if="event.logoPath" :src="base + event.logoPath" width="39" height="39" :alt="event.schoolName" /><span v-else class="brand__mark">P</span><span>PETAL <small>CREATOR LAB</small></span></a>
       <div v-if="identity" class="project-chip"><span>目前作品</span><strong>{{ identity.projectKey }}</strong><button type="button" @click="resetIdentity">重設</button></div>
       <div v-else class="demo-chip">示範活動 · 所有資料留在本機</div>
     </header>

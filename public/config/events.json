@@ -6,9 +6,9 @@
       "cultureGuide": "從一個你親眼看過、親身經歷的台灣日常開始。說清楚它在哪裡發生、你注意到什麼，以及你為什麼想分享。",
       "schoolName": "靜宜大學",
       "collegeName": "國際學院",
-      "programName": "學程名稱（教師待設定）",
-      "logoPath": "",
-      "publicBaseUrl": "https://ACCOUNT.github.io/REPO/",
+      "programName": "靜宜大學教育科技與語言應用學士學位學程",
+      "logoPath": "assets/PULOGO.svg",
+      "publicBaseUrl": "https://daiyi-wang.github.io/creatorLab/",
       "isDemo": true,
       "classes": [
         { "code": "A", "name": "高一 A 班", "seats": ["001", "002", "003", "018"] },

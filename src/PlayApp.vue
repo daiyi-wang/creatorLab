@@ -44,7 +44,7 @@ onMounted(async () => {
 
 <template>
   <div class="play-page">
-    <header class="play-header"><a class="brand" href="./"><span class="brand__mark">P</span><span>PETAL <small>STORY PLAYER</small></span></a><span v-if="identity">{{ identity.projectKey }}</span></header>
+    <header class="play-header"><a class="brand" href="./"><img v-if="event?.logoPath" :src="base + event.logoPath" width="39" height="39" :alt="event.schoolName" /><span v-else class="brand__mark">P</span><span>PETAL <small>STORY PLAYER</small></span></a><span v-if="identity">{{ identity.projectKey }}</span></header>
     <main class="play-main">
       <div v-if="state === 'loading'" class="play-state"><div class="loader" /><h1>正在尋找這位角色</h1><p>{{ message }}</p></div>
       <div v-else-if="state !== 'ready'" class="play-state"><div class="state-illustration">{{ state === 'invalid' ? '?' : '…' }}</div><span class="eyebrow">{{ state === 'network' ? 'CONNECTION' : 'STORY STATUS' }}</span><h1>{{ state === 'invalid' ? '網址好像迷路了' : state === 'broken' ? '故事需要再檢查' : '再等角色一下' }}</h1><p>{{ message }}</p><img v-if="spriteUrl" :src="spriteUrl" alt="已發布的角色三姿態圖集" /><button class="button button--primary" @click="location.reload()">重新整理</button></div>

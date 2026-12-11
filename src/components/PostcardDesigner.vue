@@ -32,6 +32,7 @@ async function render() {
   try {
     await document.fonts?.ready
     const [sprite, qr] = await Promise.all([loadImage(props.spriteUrl), QRCode.toDataURL(props.playUrl, { width: 420, margin: 4, errorCorrectionLevel: 'H', color: { dark: '#10131a', light: '#ffffff' } }).then(loadImage)])
+    const logo = props.event.logoPath ? await loadImage(import.meta.env.BASE_URL + props.event.logoPath) : null
     const ctx = canvas.value.getContext('2d')
     const theme = props.event.templates.find((item) => item.id === templateId.value)
     ctx.fillStyle = theme.paper; ctx.fillRect(0, 0, 1748, 1181)
@@ -57,7 +58,8 @@ async function render() {
     ctx.fillStyle = '#182131'; ctx.textAlign = 'center'; ctx.font = '800 31px system-ui'; ctx.fillText('掃碼聽我說故事', 1385, 770)
     ctx.fillStyle = '#566174'; ctx.font = '600 24px ui-monospace, monospace'; ctx.fillText(props.identity.projectKey, 1385, 820)
     ctx.font = '500 24px system-ui'; ctx.fillText(`${props.event.schoolName} · ${props.event.collegeName}`, 1385, 875)
-    ctx.font = '500 22px system-ui'; ctx.fillText(props.event.programName, 1385, 914)
+    ctx.font = '500 22px system-ui'; ctx.fillText(props.event.programName, 1385, 914, 470)
+    if (logo) ctx.drawImage(logo, 1557, 167, 88, 88)
     if (props.event.isDemo) {
       ctx.save(); ctx.translate(1385, 1045); ctx.rotate(-0.08); ctx.strokeStyle = theme.accent; ctx.lineWidth = 5; ctx.strokeRect(-180, -40, 360, 80)
       ctx.fillStyle = theme.accent; ctx.font = '800 34px system-ui'; ctx.fillText('示範版 · 非正式送印', 0, 12); ctx.restore()
