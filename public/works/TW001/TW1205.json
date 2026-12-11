@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "eventId": "TW001",
+  "classCode": "12",
+  "seat": "05",
+  "id": "TW1205",
+  "projectKey": "TW1205",
+  "name": "喵嗚",
+  "englishName": "Meowww",
+  "lines": {
+    "greeting": "嗨！我是喵嗚，今天一起去逛街吧！",
+    "story": "我最喜歡向台灣人問路時，他們不僅指引我，甚至還帶我到目的地呢!",
+    "ending": "Where will you go? See you in Taiwan!"
+  },
+  "speechLang": {
+    "greeting": "zh-TW",
+    "story": "zh-TW",
+    "ending": "en-US"
+  }
+}
