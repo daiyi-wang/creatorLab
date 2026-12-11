@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "eventId": "TW001",
+  "id": "B018",
+  "projectKey": "TW001-B018",
+  "classCode": "B",
+  "seat": "018",
+  "name": "燈燈珍奶",
+  "englishName": "Lantern Boba",
+  "lines": {
+    "greeting": "晚安！要不要一起逛夜市？",
+    "story": "夜市不只有小吃。攤販的招呼聲、遊戲的鈴聲和巷口燈光，組成我記得的週末散步。",
+    "ending": "Thanks for walking with me. See you!"
+  },
+  "speechLang": {
+    "greeting": "zh-TW",
+    "story": "zh-TW",
+    "ending": "en-US"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "eventId": "TW001",
+  "id": "A018",
+  "projectKey": "TW001-A018",
+  "classCode": "A",
+  "seat": "018",
+  "name": "豆漿仔",
+  "englishName": "Soy-Boy",
+  "lines": {
+    "greeting": "嗨！我是豆漿仔，今天一起吃早餐吧！",
+    "story": "我最喜歡早餐店裡的一句「一樣嗎？」老闆記得熟客的餐點，也記得大家一天的開始。",
+    "ending": "Have a bright day. See you in Taiwan!"
+  },
+  "speechLang": {
+    "greeting": "zh-TW",
+    "story": "zh-TW",
+    "ending": "en-US"
+  }
+}
