@@ -50,6 +50,16 @@ Vite `base` 設為 `./`，兩個入口與所有靜態資產都使用相對於當
 
 ## 作品發布流程
 
+### 教師批次整理（Windows）
+
+1. 從第二階段 Google 表單的 Drive 收件資料夾下載 WebP 與 JSON。也可使用 Google Drive 電腦版，直接從檔案總管選取同步檔案。明信片 JPG 照常保留在列印流程。
+2. 在專案執行 `npm run dev`，用桌面 Chrome／Edge 開啟 [教師批次發布](http://localhost:5173/teacher.html)。這個頁面只在本機開發伺服器使用。
+3. 可分次選取兩類檔案。工具會依檔名 ID 配對、檢查缺檔、重複、WebP 解碼、3:1 比例及 JSON 內容。支援保留原始 ID 的常見 Drive 改名格式。檔名無法辨識時，請先回原表單核對再改名。
+4. 展開角色和台詞，核對表單、版本與公開同意。逐件勾選後按「整理作品到專案」，在資料夾選擇器選取本專案的 `public/works`。工具會整理到 `public/works/TW001/` 並保留原有同名作品。
+5. 在 GitHub Desktop 檢查變更，只納入這批新作品的 WebP 與 JSON，Commit 後按 Push origin。Pages 部署成功後，用工具提供的網址或明信片 QR 抽查。
+
+教師工具使用瀏覽器的本機檔案權限與既有 GitHub 登入，不需要額外的 Drive API 憑證。若需發布既有 ID 的修訂版，先在 Git 差異中核對兩份檔案再手動更新。
+
 學生下載：
 
 - `TW001-A018.jpg`：只供列印，不發布到 GitHub。

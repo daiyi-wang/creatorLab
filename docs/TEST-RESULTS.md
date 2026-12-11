@@ -1,5 +1,11 @@
 # PETAL Creator Lab MVP 測試紀錄
 
+## 教師批次發布工具
+
+- `npm test` 9/9 通過，涵蓋 Drive 改名配對、缺件、重複、ID 錯配、無效 WebP 與既有作品保護。
+- `npm run build` 通過，公開產物沒有 `teacher.html`。
+- Chrome 以示範作品實測分次匯入與解碼、公開同意勾選、標準路徑及掃碼網址。資料夾寫入由測試替身檢查，未使用真實收件或推送作品。
+
 日期：2026-12-11  
 環境：Windows、Node.js 22.23.1、Chrome（headless）
 
