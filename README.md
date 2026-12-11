@@ -52,11 +52,20 @@ Vite `base` 設為 `./`，兩個入口與所有靜態資產都使用相對於當
 
 ### 教師批次整理（Windows）
 
-1. 從第二階段 Google 表單的 Drive 收件資料夾下載 WebP 與 JSON。也可使用 Google Drive 電腦版，直接從檔案總管選取同步檔案。明信片 JPG 照常保留在列印流程。
-2. 在專案執行 `npm run dev`，用桌面 Chrome／Edge 開啟 [教師批次發布](http://localhost:5173/teacher.html)。這個頁面只在本機開發伺服器使用。
-3. 可分次選取兩類檔案。工具會依檔名 ID 配對、檢查缺檔、重複、WebP 解碼、3:1 比例及 JSON 內容。支援保留原始 ID 的常見 Drive 改名格式。檔名無法辨識時，請先回原表單核對再改名。
-4. 展開角色和台詞，核對表單、版本與公開同意。逐件勾選後按「整理作品到專案」，本機工具會直接寫入 `public/works/TW001/`，並保留原有同名作品。
-5. 在 GitHub Desktop 檢查變更，只納入這批新作品的 WebP 與 JSON，Commit 後按 Push origin。Pages 部署成功後，用工具提供的網址或明信片 QR 抽查。
+1. 用校方帳號開啟第二階段 Google 表單，在「回覆」核對完整作品 ID。從回覆的附件開啟 Google Drive，下載角色 WebP 與台詞 JSON。批次下載收件資料夾如果取得 ZIP，先解壓縮。明信片 JPG 留作列印。
+2. 在 `creatorLab` 專案執行 `npm run dev`，用桌面 Chrome 或 Edge 開啟 [教師批次發布](http://localhost:5173/teacher.html)，選擇活動 `TW001`。WebP 和 JSON 可一起選取或分次加入。
+3. 教師頁會從檔名擷取作品 ID 並配對。例如 Drive 改名為 `TW1210 - 王小明.webp` 和 `TW1210 - 王小明.json`，工具會寫成 `TW1210.webp` 和 `TW1210.json`。若檔名無法辨識，先回表單核對再更名。同一 ID 有多份時，先確認正確版本，清空本批次後重新選取。
+4. 展開角色圖和台詞，核對表單、檔案版本及公開同意。逐件勾選後按「整理作品到專案」。成功的 WebP 與 JSON 會直接寫入 `public/works/TW001/`。若任一同名檔案已存在，系統會保留原檔並提示。
+
+### 用 GitHub Desktop 只推送本批作品
+
+1. 選擇 `creatorLab` 儲存庫及 `main` 分支。先點 **Fetch origin** 檢查分支。若已有待推送的提交，或 GitHub 有更新，先處理分支狀態再繼續。
+2. 在 **Changes** 取消全選，再只勾選這一批位於 `public/works/TW001/` 的新 WebP 與 JSON。逐一核對檔名、數量和變更狀態，每件作品應有兩個新增檔。其他本機變更可留著。
+3. 填寫提交摘要（例如「發布 TW001 第二批作品」），按 **Commit to main**。若啟用了提交後自動推送，先關閉，才能在推送前核對。
+4. 在 **History** 打開剛建立的 commit，確認內容只有這批作品，且它是唯一待推送的 commit，再按 **Push origin**。推送會送出分支上所有待推送的 commit，跟 **Changes** 當下勾選哪些檔案無關。
+5. 到 GitHub 的 [Actions](https://github.com/daiyi-wang/creatorLab/actions) 確認這筆 commit 的 Pages 工作流程成功，再開啟教師頁提供的掃碼網址，或直接用手機掃原明信片驗證。
+
+[GitHub Desktop 官方提交與推送說明](https://docs.github.com/en/desktop/making-changes-in-a-branch/committing-and-reviewing-changes-to-your-project-in-github-desktop?platform=windows)
 
 教師工具的寫入服務只在本機開發伺服器執行，透過作業系統帳號權限寫入專案。若需發布既有 ID 的修訂版，先在 Git 差異中核對兩份檔案再手動更新。
 
