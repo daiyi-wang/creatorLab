@@ -9,6 +9,7 @@ const imageName = ref('')
 const error = ref('')
 const singleMode = ref(false)
 const previewCanvases = ref([])
+const poseSize = 1000
 const adjustments = reactive(Array.from({ length: 3 }, () => ({ zoom: 1, x: 0, y: 0 })))
 let outputUrl = ''
 
@@ -56,6 +57,7 @@ function sourceRect(index) {
 
 function drawPose(context, index, x, y, size) {
   const { sx, sy, size: sourceSize } = sourceRect(index)
+  context.imageSmoothingQuality = 'high'
   context.fillStyle = '#fff'
   context.fillRect(x, y, size, size)
   context.drawImage(image.value, sx, sy, sourceSize, sourceSize, x, y, size, size)
@@ -73,10 +75,10 @@ function renderPreviews() {
 async function createSprite() {
   if (!image.value) { error.value = '請先選擇圖片或載入示範圖集。'; return }
   const canvas = document.createElement('canvas')
-  canvas.width = 1800
-  canvas.height = 600
+  canvas.width = poseSize * 3
+  canvas.height = poseSize
   const context = canvas.getContext('2d')
-  for (let index = 0; index < 3; index += 1) drawPose(context, index, index * 600, 0, 600)
+  for (let index = 0; index < 3; index += 1) drawPose(context, index, index * poseSize, 0, poseSize)
   let blob
   try {
     blob = await canvasToBlob(canvas, 'image/webp', 0.95)
@@ -84,7 +86,7 @@ async function createSprite() {
   } catch (reason) { error.value = reason.message; return }
   if (outputUrl) URL.revokeObjectURL(outputUrl)
   outputUrl = URL.createObjectURL(blob)
-  emit('ready', { blob, url: outputUrl, width: 1800, height: 600 })
+  emit('ready', { blob, url: outputUrl, width: canvas.width, height: canvas.height })
 }
 
 function reset() {
@@ -121,7 +123,8 @@ onBeforeUnmount(() => { image.value?.close?.(); if (outputUrl) URL.revokeObjectU
           <label>上下 <input v-model.number="item.y" type="range" min="-100" max="100" @input="renderPreviews" /></label>
         </article>
       </div>
-      <button class="button button--dark" type="button" @click="createSprite">確認裁切，產生 1800 × 600 圖集</button>
+      <p v-if="adjustments.some((_, index) => sourceRect(index).size < 680)" class="alert">部分裁切區小於 680 px。放大無法補回原圖細節，送印前建議換用高解析度原圖或降低裁切縮放。</p>
+      <button class="button button--dark" type="button" @click="createSprite">確認裁切，產生 3000 × 1000 圖集</button>
     </div>
   </div>
 </template>

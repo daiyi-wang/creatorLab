@@ -6,14 +6,15 @@ import PromptGenerator from '@/components/PromptGenerator.vue'
 import ScriptEditor from '@/components/ScriptEditor.vue'
 import SpriteCropper from '@/components/SpriteCropper.vue'
 import { downloadBlob, downloadJson } from '@/utils/download.js'
-import { buildPlayUrl, buildPrefilledFormUrl, buildProjectIdentity } from '@/utils/project.js'
+import { buildPlayUrl, buildPrefilledFormUrl, buildStudentIdentity } from '@/utils/project.js'
 import { draftStore } from '@/utils/storage.js'
 
 const base = import.meta.env.BASE_URL
 const event = ref(null)
 const loading = ref(true)
 const fatalError = ref('')
-const classCode = ref('')
+const grade = ref('')
+const classroom = ref('')
 const seat = ref('')
 const identity = ref(null)
 const activeStep = ref(1)
@@ -32,8 +33,11 @@ const character = reactive({
 })
 const lines = reactive({ greeting: '嗨！我是豆漿仔，今天一起吃早餐吧！', story: '我最喜歡早餐店裡的一句「一樣嗎？」老闆記得熟客的餐點，也記得大家一天的開始。', ending: 'Have a bright day. See you in Taiwan!' })
 const speechLang = reactive({ greeting: 'zh-TW', story: 'zh-TW', ending: 'en-US' })
+const demoCharacter = { ...character }
+const demoLines = { ...lines }
+const demoLanguages = { ...speechLang }
 
-const selectedClass = computed(() => event.value?.classes.find((item) => item.code === classCode.value))
+const candidate = computed(() => buildStudentIdentity(event.value, grade.value, classroom.value, seat.value))
 const playUrl = computed(() => buildPlayUrl(event.value, identity.value))
 const storyJson = computed(() => identity.value ? {
   schemaVersion: 1, ...identity.value, name: character.name.trim(), englishName: character.englishName.trim(),
@@ -51,13 +55,12 @@ onMounted(async () => {
     const response = await fetch(`${base}config/events.json`)
     if (!response.ok) throw new Error('活動設定檔無法讀取。')
     event.value = (await response.json()).events[0]
-    classCode.value = event.value.classes[0]?.code || ''
   } catch (reason) { fatalError.value = reason.message || '活動設定載入失敗。' }
   finally { loading.value = false }
 })
 
 async function confirmIdentity() {
-  const result = buildProjectIdentity(event.value, classCode.value, seat.value)
+  const result = candidate.value
   if (!result) return
   identity.value = result
   activeStep.value = 2
@@ -89,8 +92,21 @@ function dismissDraft() { restoreDraft.value = null }
 
 async function resetIdentity() {
   if (!identity.value || !confirm(`重設 ${identity.value.projectKey}？已列印的作品不可換 ID；本機草稿也會清除。`)) return
-  try { await draftStore.remove(identity.value.projectKey) } catch { /* no-op */ }
+  clearTimeout(saveTimer)
+  try { await draftStore.remove(identity.value.projectKey) } catch {
+    saveState.value = '無法清除草稿，請重試。'
+    return
+  }
   identity.value = null; seat.value = ''; activeStep.value = 1; printLocked.value = false
+  restoreDraft.value = null
+  saveState.value = ''
+  spriteBlob.value = null
+  if (spriteObjectUrl) URL.revokeObjectURL(spriteObjectUrl)
+  spriteObjectUrl = ''
+  spriteUrl.value = `${base}works/TW001/TW001-A018.webp`
+  Object.assign(character, demoCharacter)
+  Object.assign(lines, demoLines)
+  Object.assign(speechLang, demoLanguages)
 }
 
 function acceptSprite(payload) {
@@ -110,7 +126,7 @@ function updateSpeechLang(value) { Object.assign(speechLang, value); scheduleSav
 async function saveDraft() {
   if (!identity.value) return
   try {
-    await draftStore.save({ projectKey: identity.value.projectKey, identity: identity.value, character: { ...character }, lines: { ...lines }, speechLang: { ...speechLang }, spriteBlob: spriteBlob.value, printLocked: printLocked.value, step: activeStep.value })
+    await draftStore.save({ projectKey: identity.value.projectKey, identity: { ...identity.value }, character: { ...character }, lines: { ...lines }, speechLang: { ...speechLang }, spriteBlob: spriteBlob.value, printLocked: printLocked.value, step: activeStep.value })
     saveState.value = `草稿已儲存 ${new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}`
   } catch { saveState.value = '草稿儲存失敗；請先下載成果檔案。' }
 }
@@ -166,10 +182,11 @@ function go(step) { if (step === 1 || identity.value) activeStep.value = step }
       <section v-if="activeStep === 1" class="work-section id-section">
         <div class="section-heading"><span class="eyebrow">STEP 01 · 先認領作品</span><h2>選擇班級與座號</h2><p>活動代碼由教師設定。確認後會鎖定，所有下載檔案與 QR 都使用同一個作品 ID。</p></div>
         <div class="id-card">
-          <label>班級<select v-model="classCode" :disabled="identity"><option v-for="item in event.classes" :key="item.code" :value="item.code">{{ item.name }}（{{ item.code }}）</option></select></label>
-          <label>座號<select v-model="seat" :disabled="identity"><option value="">請選擇座號</option><option v-for="item in selectedClass?.seats" :key="item" :value="item">{{ item }}</option></select></label>
-          <div class="id-preview"><span>你的完整作品 ID</span><strong>{{ buildProjectIdentity(event, classCode, seat)?.projectKey || 'TW001-____' }}</strong><small>純前端無法跨裝置保證唯一，教師會依名單與表單回覆核對。</small></div>
-          <button class="button button--primary" :disabled="!buildProjectIdentity(event, classCode, seat)" @click="confirmIdentity">確認並鎖定作品 ID</button>
+          <label>年級<select v-model="grade" :disabled="identity"><option value="">請選擇年級</option><option value="1">高一</option><option value="2">高二</option><option value="3">高三</option></select></label>
+          <label>班號<input v-model="classroom" inputmode="numeric" maxlength="2" placeholder="例如 2" :disabled="identity" /></label>
+          <label>座號<input v-model="seat" inputmode="numeric" maxlength="2" placeholder="例如 10" :disabled="identity" /></label>
+          <div class="id-preview"><span>你的完整作品 ID</span><strong>{{ candidate?.projectKey || 'TW____' }}</strong><small>班號與座號請填 1–99 的數字，座號不足兩位會補零。</small></div>
+          <button class="button button--primary" :disabled="!candidate || !!identity" @click="confirmIdentity">確認並鎖定作品 ID</button>
         </div>
       </section>
 
@@ -177,9 +194,20 @@ function go(step) { if (step === 1 || identity.value) activeStep.value = step }
         <div v-if="restoreDraft" class="restore-banner" role="dialog"><div><strong>找到 {{ identity.projectKey }} 的本機草稿</strong><p>最後儲存：{{ new Date(restoreDraft.updatedAt).toLocaleString('zh-TW') }}</p></div><button class="button button--primary" @click="applyDraft">恢復草稿</button><button class="button button--ghost" @click="dismissDraft">從示範內容開始</button></div>
         <section v-if="activeStep === 2" class="work-section"><div class="section-heading"><span class="eyebrow">STEP 02 · 文化觀察 × 角色</span><h2>先把真實觀察說清楚</h2><p>想想外國朋友可能注意到什麼、你親眼看過什麼，以及你為什麼想分享。避免把所有台灣人說成同一種性格。</p></div><div v-if="printLocked" class="alert">送印後角色資料已鎖定。台詞仍可在步驟 5 修改。</div><PromptGenerator :model-value="character" @update:model-value="updateCharacter" /><div class="section-actions"><button class="button button--primary" @click="go(3)">下一步：匯入角色圖</button></div></section>
         <section v-if="activeStep === 3" class="work-section"><div class="section-heading"><span class="eyebrow">STEP 03 · 三姿態裁切</span><h2>讓每個動作站好位置</h2><p>非 3:1 圖片也可以調整。預設分三等份；若只有一張角色圖，開啟「重複三次」即可。</p></div><div v-if="printLocked" class="alert">圖集已隨送印鎖定。如需重印，請由教師重新開放。</div><SpriteCropper v-else :max-mb="event.limits.imageMb" :demo-source="`${base}assets/demo-source.png`" @ready="acceptSprite" /><div class="section-actions"><button class="button button--ghost" @click="go(2)">回角色設計</button><button class="button button--primary" :disabled="!requirementsReady" @click="go(4)">下一步：設計明信片</button></div></section>
-        <section v-if="activeStep === 4" class="work-section"><div class="section-heading"><span class="eyebrow">STEP 04 · 橫式明信片</span><h2>選一款，讓角色登上封面</h2><p>QR 使用活動公開網址。示範配置會加上「非正式送印」標記；正式活動前教師需更換網址與品牌資料。</p></div><PostcardDesigner :event="event" :identity="identity" :sprite-url="spriteUrl" :character-name="character.name" :play-url="playUrl" @download="downloadPostcard" /><button v-if="printLocked" class="text-button" @click="reopenPrintSettings">教師協助重新開放送印設定</button><div class="section-actions"><button class="button button--ghost" @click="go(3)">回裁切</button><button class="button button--primary" @click="go(5)">下一步：寫三幕台詞</button></div></section>
+        <section v-if="activeStep === 4" class="work-section"><div class="section-heading"><span class="eyebrow">STEP 04 · 橫式明信片</span><h2>選一款，讓角色登上封面</h2><p>QR 使用活動公開網址。示範配置會加上「非正式送印」標記；正式活動前教師需更換網址與品牌資料。</p></div><PostcardDesigner :event="event" :identity="identity" :sprite-url="spriteUrl" :character-name="character.name" :play-url="playUrl" @download="downloadPostcard" /><article class="privacy-note"><h3>第一階段 · 繳交明信片 JPG</h3><p>下載完成後，登入 Google 並上傳 {{ identity.projectKey }}.jpg。</p><a v-if="formOne" class="button button--primary" :href="formOne" target="_blank" rel="noopener">開啟明信片繳交表單</a><button v-else class="button" disabled>表單尚未設定</button></article><button v-if="printLocked" class="text-button" @click="reopenPrintSettings">教師協助重新開放送印設定</button><div class="section-actions"><button class="button button--ghost" @click="go(3)">回裁切</button><button class="button button--primary" @click="go(5)">下一步：寫三幕台詞</button></div></section>
         <section v-if="activeStep === 5" class="work-section"><div class="section-heading"><span class="eyebrow">STEP 05 · 三幕角色故事</span><h2>一句一句，讓角色開口</h2><p>鼓勵至少寫一句簡短英文，但不強制。每次修改後播放會從第一幕重新開始。</p></div><ScriptEditor :lines="lines" :speech-lang="speechLang" :limits="event.limits" @update:lines="updateLines" @update:speech-lang="updateSpeechLang" /><AgentPlayer :sprite-url="spriteUrl" :lines="lines" :speech-lang="speechLang" :title="character.name" /><div class="section-actions"><button class="button button--ghost" @click="go(4)">回明信片</button><button class="button button--primary" @click="go(6)">下一步：下載與繳交</button></div></section>
-        <section v-if="activeStep === 6" class="work-section"><div class="section-heading"><span class="eyebrow">STEP 06 · 完成作品</span><h2>下載三個檔案，分兩階段繳交</h2><p>網站不會代你上傳。請下載後，親自選檔送出 Google 表單。</p></div><div class="download-grid"><article><span class="file-badge">JPG</span><h3>{{ identity.projectKey }}.jpg</h3><p>明信片列印檔。在步驟 4 選好模板後下載。</p><button class="button button--ghost" @click="go(4)">前往明信片</button></article><article><span class="file-badge">WEBP</span><h3>{{ identity.projectKey }}.webp</h3><p>三姿態角色圖集，尺寸 1800 × 600。</p><button class="button button--dark" @click="downloadSprite">下載角色圖集</button></article><article><span class="file-badge">JSON</span><h3>{{ identity.projectKey }}.json</h3><p>三幕台詞與朗讀語言，不含任意 HTML 或外部網址。</p><button class="button button--dark" @click="downloadStory">下載故事 JSON</button></article></div><div class="submit-grid"><article><span>第一階段</span><h3>繳交 JPG ＋ WebP</h3><p>兩個檔案都必須手動選取。</p><a v-if="formOne" class="button button--primary" :href="formOne" target="_blank" rel="noopener">開啟第一階段表單</a><button v-else class="button" disabled>教師尚未設定表單</button></article><article><span>第二階段</span><h3>繳交 JSON</h3><p>助教檢核後才會發布到掃碼頁。</p><a v-if="formTwo" class="button button--primary" :href="formTwo" target="_blank" rel="noopener">開啟第二階段表單</a><button v-else class="button" disabled>教師尚未設定表單</button></article></div><div class="privacy-note"><strong>公用電腦最後一步</strong><p>確認檔案都已下載後，清除這個作品的本機草稿。GitHub 上的公開作品任何人都能讀取，作品 ID 不是密碼。</p><button class="button button--ghost" @click="resetIdentity">清除草稿並離開</button></div></section>
+        <section v-if="activeStep === 6" class="work-section">
+          <div class="section-heading"><span class="eyebrow">STEP 06 · 第二階段繳交</span><h2>繳交角色圖集與台詞</h2><p>下載兩個檔案，登入 Google 後在表單中分別上傳。</p></div>
+          <div class="download-grid">
+            <article><h3>{{ identity.projectKey }}.webp</h3><button class="button button--dark" @click="downloadSprite">下載角色圖集</button></article>
+            <article><h3>{{ identity.projectKey }}.json</h3><button class="button button--dark" @click="downloadStory">下載故事 JSON</button></article>
+          </div>
+          <article class="privacy-note"><h3>第二階段 · 繳交 WebP 與 JSON</h3><p>助教審核後發布作品，同一張明信片的 QR 即可播放故事。</p>
+            <a v-if="formTwo" class="button button--primary" :href="formTwo" target="_blank" rel="noopener">開啟角色故事繳交表單</a>
+            <button v-else class="button" disabled>表單尚未設定</button>
+          </article>
+          <div class="section-actions"><button class="button button--ghost" @click="go(5)">回台詞動畫</button><button class="button button--ghost" @click="resetIdentity">清除本機草稿並離開</button></div>
+        </section>
       </template>
       <p v-if="identity" class="save-status" aria-live="polite">{{ saveState || '修改會自動儲存在這台電腦' }}</p>
     </main>

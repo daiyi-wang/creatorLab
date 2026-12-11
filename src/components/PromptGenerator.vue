@@ -22,7 +22,7 @@ function update(key, value) {
   emit('update:modelValue', { ...props.modelValue, [key]: value })
 }
 
-const prompt = computed(() => `請創作一張角色三姿態橫向圖集。\n\n角色名稱：${props.modelValue.name || '（請填寫）'}${props.modelValue.englishName ? ` / ${props.modelValue.englishName}` : ''}\n角色類型：${props.modelValue.type || '（請填寫）'}\n個性：${props.modelValue.personality || '（請填寫）'}\n視覺風格：${props.modelValue.style || '（請填寫）'}\n外貌與文化元素：${props.modelValue.appearance || '（請填寫）'}\n文化主題與故事：${props.modelValue.theme || '（請填寫）'}；${props.modelValue.story || '（請填寫）'}\n\n畫面規格：單張橫向圖集，理想比例 3:1，分成三個等寬區域。由左至右依序是：1. 揮手打招呼；2. 說故事或指引；3. 祝福或道別。同一角色的外觀、服裝、色彩、比例與畫風必須一致。三個姿態都要全身完整、置中、留足空白、互不重疊。純白背景，不加文字、分隔線、浮水印或 QR code。`)
+const prompt = computed(() => `請創作一張角色三姿態橫向圖集。\n\n角色名稱：${props.modelValue.name || '（請填寫）'}${props.modelValue.englishName ? ` / ${props.modelValue.englishName}` : ''}\n角色類型：${props.modelValue.type || '（請填寫）'}\n個性：${props.modelValue.personality || '（請填寫）'}\n視覺風格：${props.modelValue.style || '（請填寫）'}\n外貌與文化元素：${props.modelValue.appearance || '（請填寫）'}\n文化主題與故事：${props.modelValue.theme || '（請填寫）'}；${props.modelValue.story || '（請填寫）'}\n\n畫面規格：單張橫向圖集，理想比例 3:1，建議原始尺寸至少 3000 × 1000 px（每格 1000 × 1000 px）；若工具不支援指定尺寸，選擇最高畫質或最大可用尺寸並下載原始 PNG，避免使用截圖。分成三個等寬區域。由左至右依序是：1. 揮手打招呼；2. 說故事或指引；3. 祝福或道別。同一角色的外觀、服裝、色彩、比例與畫風必須一致。三個姿態都要全身完整、置中、留足空白、互不重疊。純白背景，不加文字、分隔線、浮水印或 QR code。`)
 watch(prompt, (value) => { if (!promptEdited.value) customPrompt.value = value }, { immediate: true })
 
 function editPrompt(value) { promptEdited.value = true; customPrompt.value = value }

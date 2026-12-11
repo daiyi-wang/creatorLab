@@ -1,6 +1,26 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildProjectIdentity, buildPlayUrl, parseProjectParams, validateStory } from '../src/utils/project.js'
+import { buildProjectIdentity, buildPlayUrl, buildStudentIdentity, parseProjectParams, validateStory } from '../src/utils/project.js'
+import { clearWhiteBorder } from '../src/utils/spriteBackground.js'
+
+test('學生編號接受數字並固定座號長度，正式掃碼保留原編號', () => {
+  const config = { eventId: 'TW001', studentIdPrefix: 'TW' }
+  const student = buildStudentIdentity(config, '1', '2', '10')
+  assert.equal(student.projectKey, 'TW1210')
+  assert.deepEqual(parseProjectParams(config, '?event=TW001&id=TW1210'), student)
+  assert.equal(buildStudentIdentity(config, '1', '12', '3').projectKey, 'TW11203')
+  assert.equal(buildStudentIdentity(config, '1', 'A', '10'), null)
+  assert.equal(buildStudentIdentity(config, '1', '2', '00'), null)
+})
+
+test('去背只清除相連的白色邊界，保留角色內部白色', () => {
+  const data = new Uint8ClampedArray(5 * 5 * 4).fill(255)
+  for (const pixel of [6, 7, 8, 11, 13, 16, 17, 18]) data.fill(0, pixel * 4, pixel * 4 + 3)
+  clearWhiteBorder({ data, width: 5, height: 5 })
+  assert.equal(data[3], 0)
+  assert.equal(data[12 * 4 + 3], 255)
+  assert.equal(data[7 * 4 + 3], 255)
+})
 
 const event = { eventId: 'TW001', publicBaseUrl: 'https://example.github.io/repo/', classes: [
   { code: 'A', seats: ['018'] }, { code: 'B', seats: ['018'] },

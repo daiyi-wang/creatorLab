@@ -59,7 +59,7 @@ async function render() {
     ctx.fillStyle = '#566174'; ctx.font = '600 24px ui-monospace, monospace'; ctx.fillText(props.identity.projectKey, 1385, 820)
     ctx.font = '500 24px system-ui'; ctx.fillText(`${props.event.schoolName} · ${props.event.collegeName}`, 1385, 875)
     ctx.font = '500 22px system-ui'; ctx.fillText(props.event.programName, 1385, 914, 470)
-    if (logo) ctx.drawImage(logo, 1557, 167, 88, 88)
+    if (logo) ctx.drawImage(logo, 1495, 113, 148, 148)
     if (props.event.isDemo) {
       ctx.save(); ctx.translate(1385, 1045); ctx.rotate(-0.08); ctx.strokeStyle = theme.accent; ctx.lineWidth = 5; ctx.strokeRect(-180, -40, 360, 80)
       ctx.fillStyle = theme.accent; ctx.font = '800 34px system-ui'; ctx.fillText('示範版 · 非正式送印', 0, 12); ctx.restore()

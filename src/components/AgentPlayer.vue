@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { clearWhiteBorder } from '@/utils/spriteBackground.js'
 
 const props = defineProps({
   spriteUrl: { type: String, required: true },
@@ -23,10 +24,36 @@ let runToken = 0
 
 const scene = computed(() => scenes[index.value])
 const line = computed(() => props.lines?.[scene.value.key] || '這一幕還沒有台詞。')
-const spriteStyle = computed(() => ({
-  backgroundImage: `url(${JSON.stringify(props.spriteUrl).slice(1, -1)})`,
-  backgroundPosition: `${index.value * 50}% center`,
-}))
+const frames = shallowRef([])
+const poseCanvas = ref(null)
+watch(() => props.spriteUrl, (url, _, onCleanup) => {
+  frames.value = []
+  if (!url) return
+  const image = new Image()
+  onCleanup(() => { image.onload = null })
+  image.onload = () => {
+    const width = image.naturalWidth / 3
+    frames.value = scenes.map((_, frame) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = Math.min(800, image.naturalHeight)
+      const context = canvas.getContext('2d')
+      context.drawImage(image, frame * width, 0, width, image.naturalHeight, 0, 0, canvas.width, canvas.height)
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height)
+      clearWhiteBorder(pixels)
+      return pixels
+    })
+  }
+  image.src = url
+}, { immediate: true })
+
+watch([frames, index, poseCanvas], () => {
+  const canvas = poseCanvas.value
+  const pixels = frames.value[index.value]
+  if (!canvas || !pixels) return
+  canvas.width = pixels.width
+  canvas.height = pixels.height
+  canvas.getContext('2d').putImageData(pixels, 0, 0)
+}, { flush: 'post' })
 const canSpeak = computed(() => typeof window !== 'undefined' && 'speechSynthesis' in window)
 
 function refreshVoices() {
@@ -136,7 +163,8 @@ onBeforeUnmount(() => {
       </button>
     </header>
     <div class="player__stage" :class="[`motion-${scene.motion}`, { 'is-playing': status === 'playing' }]">
-      <div class="player__sprite" :style="spriteStyle" role="img" :aria-label="`${scene.label}姿態`" />
+      <div class="player__backdrop" aria-hidden="true" />
+      <canvas ref="poseCanvas" class="player__sprite" role="img" :aria-label="`${scene.label}姿態`" />
       <div v-if="scene.key === 'ending'" class="sparkles" aria-hidden="true">✦　♡　✦</div>
     </div>
     <div class="player__caption" aria-live="polite">

@@ -17,10 +17,12 @@ const shots = 'C:/Users/ophel/.codex/visualizations/2026/12/11/01a2642c-9324-7b5
 
   await page.goto(`${root}/`, { waitUntil: 'networkidle' })
   assert.match(await page.locator('h1').first().innerText(), /台灣日常/)
-  await page.getByLabel('座號').selectOption('018')
+  await page.getByLabel('年級').selectOption('1')
+  await page.getByLabel('班號').fill('2')
+  await page.getByLabel('座號').fill('10')
   await page.getByRole('button', { name: '確認並鎖定作品 ID' }).click()
   await page.getByText('先把真實觀察說清楚').waitFor()
-  assert.equal(await page.getByText('TW001-A018', { exact: true }).count() > 0, true)
+  assert.equal(await page.getByText('TW1210', { exact: true }).count() > 0, true)
 
   await page.getByRole('button', { name: /裁切圖集/ }).click()
   await page.getByRole('button', { name: '使用示範圖集' }).click()
@@ -31,6 +33,7 @@ const shots = 'C:/Users/ophel/.codex/visualizations/2026/12/11/01a2642c-9324-7b5
   await postcard.waitFor()
   assert.equal(await postcard.getAttribute('width'), '1748')
   assert.equal(await postcard.getAttribute('height'), '1181')
+  assert.match(await page.getByRole('link', { name: '開啟明信片繳交表單' }).getAttribute('href'), /docs.google.com/)
   await page.screenshot({ path: path.join(shots, 'creator-desktop.png'), fullPage: true })
 
   await page.getByRole('button', { name: /台詞動畫/ }).click()
@@ -40,6 +43,8 @@ const shots = 'C:/Users/ophel/.codex/visualizations/2026/12/11/01a2642c-9324-7b5
   assert.equal(await page.evaluate(() => window.__petalXss), undefined)
   assert.equal(await page.locator('.player__caption img').count(), 0)
   assert.match(await page.locator('.player__caption p').innerText(), /<img src=x/)
+  await page.getByRole('button', { name: /下載繳交/ }).click()
+  assert.match(await page.getByRole('link', { name: '開啟角色故事繳交表單' }).getAttribute('href'), /docs.google.com/)
 
   const playerA = await context.newPage()
   await playerA.goto(`${root}/play.html?event=TW001&id=A018`, { waitUntil: 'networkidle' })

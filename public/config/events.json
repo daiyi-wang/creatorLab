@@ -10,13 +10,14 @@
       "logoPath": "assets/PULOGO.svg",
       "publicBaseUrl": "https://daiyi-wang.github.io/creatorLab/",
       "isDemo": true,
+      "studentIdPrefix": "TW",
       "classes": [
         { "code": "A", "name": "高一 A 班", "seats": ["001", "002", "003", "018"] },
         { "code": "B", "name": "高一 B 班", "seats": ["001", "002", "003", "018"] }
       ],
       "forms": {
-        "stageOneUrl": "",
-        "stageTwoUrl": "",
+        "stageOneUrl": "https://docs.google.com/forms/d/e/1FAIpQLSdKo4roqYXnMsl3ly1rwKiZ8tXGIFdV5WdSwYzcaa_Inu2uRQ/viewform",
+        "stageTwoUrl": "https://docs.google.com/forms/d/e/1FAIpQLSeoKXpwycj8_Q1oZ2m4oDk-SZbRXc3x7IppVfkj7KfS7Kfapg/viewform",
         "prefill": { "eventId": "", "classCode": "", "seat": "", "projectKey": "" }
       },
       "limits": { "imageMb": 15, "greeting": 50, "story": 150, "ending": 50 },

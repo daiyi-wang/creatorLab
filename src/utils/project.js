@@ -19,10 +19,26 @@ export function parseProjectParams(event, search) {
   const params = search instanceof URLSearchParams ? search : new URLSearchParams(search)
   const id = params.get('id') || ''
   if (!SAFE_CODE.test(id)) return null
+  if (params.get('event') === event?.eventId && event?.studentIdPrefix && id.startsWith(event.studentIdPrefix)) {
+    const student = /^([123])([1-9]\d?)(\d{2})$/.exec(id.slice(event.studentIdPrefix.length))
+    if (!student) return null
+    const identity = buildStudentIdentity(event, student[1], student[2], student[3])
+    return identity?.id === id ? identity : null
+  }
   const match = id.match(/^([A-Za-z0-9]+)(\d{3})$/)
   if (!match || params.get('event') !== event?.eventId) return null
   const identity = buildProjectIdentity(event, match[1], match[2])
   return identity?.id === id ? identity : null
+}
+
+export function buildStudentIdentity(event, grade, classroom, seatNumber) {
+  if (!event?.studentIdPrefix || !SAFE_CODE.test(event.studentIdPrefix) || !SAFE_CODE.test(event.eventId)) return null
+  if (!/^[123]$/.test(grade) || !/^\d{1,2}$/.test(classroom) || !/^\d{1,2}$/.test(seatNumber)) return null
+  if (Number(classroom) < 1 || Number(seatNumber) < 1) return null
+  const classCode = `${grade}${Number(classroom)}`
+  const seat = String(seatNumber).padStart(2, '0')
+  const id = `${event.studentIdPrefix}${classCode}${seat}`
+  return { eventId: event.eventId, classCode, seat, id, projectKey: id }
 }
 
 export function buildPlayUrl(event, identity) {
