@@ -1,0 +1,20 @@
+{
+  "eventId": "TW001",
+  "classCode": "23",
+  "seat": "12",
+  "id": "TW2312",
+  "projectKey": "TW2312",
+  "schemaVersion": 1,
+  "name": "小愛",
+  "englishName": "Iris",
+  "lines": {
+    "greeting": "嗨，我是小愛。別被我優雅的外表騙了，我翻白眼的速度可是比你眨眼還快。",
+    "story": "台灣的國中生真的很神奇，明明走廊上什麼都沒有，卻總有人要跳起來摸門框，摸到了還一副拯救世界的樣子。到底有什麼好得意的啊？",
+    "ending": "Stay awesome, but please... don't be annoying!"
+  },
+  "speechLang": {
+    "greeting": "zh-TW",
+    "story": "zh-TW",
+    "ending": "en-US"
+  }
+}
