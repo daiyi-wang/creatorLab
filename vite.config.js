@@ -1,10 +1,11 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { teacherLocalPublish } from './src/teacher/local-publish.js'
 
 export default defineConfig({
   base: './',
-  plugins: [vue()],
+  plugins: [vue(), teacherLocalPublish()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },

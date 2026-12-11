@@ -48,34 +48,3 @@ export async function inspectBatch(files, event, decode = createImageBitmap) {
   }
   return { rows: rows.sort((a, b) => a.identity.projectKey.localeCompare(b.identity.projectKey)), ignored }
 }
-
-export async function writeNewWork(directory, row) {
-  const key = row.identity.projectKey
-  const files = [[`${key}.webp`, row.image], [`${key}.json`, JSON.stringify(row.story, null, 2) + '\n']]
-  const occupied = new Set()
-  for await (const [name] of directory.entries()) occupied.add(name.toLowerCase())
-  if (files.some(([name]) => occupied.has(name.toLowerCase()))) {
-    return '已有同名檔案，請在 Git 中核對版本'
-  }
-  const created = []
-  try {
-    for (const [name, data] of files) {
-      const file = await directory.getFileHandle(name, { create: true })
-      created.push(name)
-      const stream = await file.createWritable()
-      try {
-        await stream.write(data)
-        await stream.close()
-      } catch (error) {
-        await stream.abort().catch(() => {})
-        throw error
-      }
-    }
-    return ''
-  } catch {
-    const cleanup = await Promise.allSettled(created.map(name => directory.removeEntry(name)))
-    return cleanup.some(result => result.status === 'rejected')
-      ? '寫入中斷，請檢查此 ID 在目的資料夾的檔案'
-      : '無法寫入，請檢查資料夾權限後重試'
-  }
-}

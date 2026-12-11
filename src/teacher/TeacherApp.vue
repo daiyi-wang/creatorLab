@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { buildPlayUrl } from '../utils/project.js'
-import { inspectBatch, writeNewWork } from './batch.js'
+import { inspectBatch } from './batch.js'
 
 const events = ref([])
 const eventId = ref('')
@@ -11,7 +11,6 @@ const files = ref([])
 const ignored = ref([])
 const message = ref('')
 const busy = ref(false)
-const supported = typeof window.showDirectoryPicker === 'function'
 const chosen = computed(() => rows.value.filter(row => row.approved && !row.written && !row.issues.length))
 
 function clearResults() {
@@ -67,20 +66,28 @@ async function prepare() {
   busy.value = true
   message.value = ''
   try {
-    const directory = await window.showDirectoryPicker({ mode: 'readwrite', id: 'petal-works' })
-    if (directory.name !== 'works' || !/^[A-Za-z0-9]+$/.test(activeEvent)) {
-      message.value = '請選擇 creatorLab 專案內的 public/works 資料夾。'
-      return
-    }
-    const destination = await directory.getDirectoryHandle(activeEvent, { create: true })
     for (const row of selected) {
-      row.feedback = await writeNewWork(destination, row)
-      row.written = !row.feedback
+      try {
+        const image = await new Promise((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onload = () => resolve(reader.result.split(',')[1])
+          reader.onerror = () => reject(reader.error)
+          reader.readAsDataURL(row.image)
+        })
+        const response = await fetch('/__petal/prepare-work', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-PETAL-Teacher': '1' },
+          body: JSON.stringify({ eventId: activeEvent, id: row.identity.id, story: row.story, image }),
+        })
+        const result = await response.json()
+        row.written = response.status === 201
+        row.feedback = row.written ? '' : result.message
+      } catch {
+        row.feedback = '無法連線到本機發布服務。請重新啟動 npm run dev 後重試。'
+      }
     }
     const count = selected.filter(row => row.written).length
     message.value = `已整理 ${count}／${selected.length} 件到 public/works/${activeEvent}。請在 GitHub Desktop 檢查變更並推送。`
-  } catch (error) {
-    if (error.name !== 'AbortError') message.value = '無法開啟目的資料夾。請檢查瀏覽器資料夾寫入權限。'
   } finally {
     busy.value = false
   }
@@ -126,11 +133,11 @@ async function prepare() {
         </template>
         <p v-if="row.feedback" role="alert">{{ row.feedback }}</p>
       </article>
-      <button class="button button--primary" :disabled="!supported || busy || !chosen.length" @click="prepare">
+      <p>目的資料夾 <code>public/works/{{ eventId }}</code></p>
+      <button class="button button--primary" :disabled="busy || !chosen.length" @click="prepare">
         整理 {{ chosen.length }} 件作品到專案
       </button>
     </section>
-    <p v-if="!supported" class="alert">寫入資料夾需使用桌面版 Chrome 或 Edge，並從 localhost 開啟此頁。</p>
     <p v-if="message" class="alert" role="status">{{ message }}</p>
   </main>
 </template>

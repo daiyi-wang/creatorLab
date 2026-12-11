@@ -4,7 +4,8 @@
 
 - `npm test` 9/9 通過，涵蓋 Drive 改名配對、缺件、重複、ID 錯配、無效 WebP 與既有作品保護。
 - `npm run build` 通過，公開產物沒有 `teacher.html`。
-- Chrome 以示範作品實測分次匯入與解碼、公開同意勾選、標準路徑及掃碼網址。資料夾寫入由測試替身檢查，未使用真實收件或推送作品。
+- Chrome 以測試作品 TW1907 實測分次匯入、勾選和按鈕寫入，確認真實檔案出現在 `public/works/TW001/`。完成後清除測試檔。
+- 以不同內容重送 TW1205。服務拒絕覆蓋，原 WebP 和 JSON 的 SHA-256 前後相同。跨來源請求也被拒絕。
 
 日期：2026-12-11  
 環境：Windows、Node.js 22.23.1、Chrome（headless）
