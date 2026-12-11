@@ -1,0 +1,30 @@
+{
+  "events": [
+    {
+      "eventId": "TW001",
+      "title": "My Taiwan Vibe 示範工作坊",
+      "cultureGuide": "從一個你親眼看過、親身經歷的台灣日常開始。說清楚它在哪裡發生、你注意到什麼，以及你為什麼想分享。",
+      "schoolName": "靜宜大學",
+      "collegeName": "國際學院",
+      "programName": "學程名稱（教師待設定）",
+      "logoPath": "",
+      "publicBaseUrl": "https://ACCOUNT.github.io/REPO/",
+      "isDemo": true,
+      "classes": [
+        { "code": "A", "name": "高一 A 班", "seats": ["001", "002", "003", "018"] },
+        { "code": "B", "name": "高一 B 班", "seats": ["001", "002", "003", "018"] }
+      ],
+      "forms": {
+        "stageOneUrl": "",
+        "stageTwoUrl": "",
+        "prefill": { "eventId": "", "classCode": "", "seat": "", "projectKey": "" }
+      },
+      "limits": { "imageMb": 15, "greeting": 50, "story": 150, "ending": 50 },
+      "templates": [
+        { "id": "literary", "name": "文青台灣", "primary": "#29415f", "accent": "#df6c45", "paper": "#f6f0e3" },
+        { "id": "retro", "name": "復古台灣", "primary": "#a82d2b", "accent": "#f0b949", "paper": "#f8e7bd" },
+        { "id": "anime", "name": "青春動漫", "primary": "#3b37c9", "accent": "#ff7b45", "paper": "#eef4ff" }
+      ]
+    }
+  ]
+}
